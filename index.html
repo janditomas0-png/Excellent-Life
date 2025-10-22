@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Excellent Life — FiveM RP</title>
+  <meta name="description" content="Excellent Life — moderní FiveM RP server s aktivní komunitou." />
+  <style>
+    :root{
+      --accent:#6EE7B7;
+      --glass: rgba(255,255,255,0.06);
+      --card: rgba(10,12,20,0.6);
+      --text:#e9f2ff;
+      --muted: rgba(233,242,255,0.7);
+    }
+    /* Basic reset */
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body,#app{height:100%}
+    body{
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color:var(--text);
+      background: radial-gradient(ellipse at bottom, rgba(6,10,25,1) 0%, rgba(2,4,10,1) 60%);
+      overflow-x:hidden;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    /* Night sky layers */
+    .sky{
+      position:fixed;
+      inset:0;
+      z-index:-3;
+      overflow:hidden;
+      transform: translateZ(0);
+      pointer-events:none;
+    }
+    /* slow moving gradient layer for subtle shift */
+    .sky .nebula{
+      position:absolute;
+      inset:-20%;
+      background: radial-gradient(closest-side at 10% 20%, rgba(64,124,255,0.08), transparent 10%),
+                  radial-gradient(closest-side at 80% 70%, rgba(107, 80, 255,0.06), transparent 14%);
+      animation: nebulaMove 40s linear infinite;
+      filter: blur(40px);
+      opacity:0.95;
+    }
+    @keyframes nebulaMove{
+      0%{transform:translate3d(-5%,0,0) scale(1)}
+      50%{transform:translate3d(5%,2%,0) scale(1.02)}
+      100%{transform:translate3d(-5%,0,0) scale(1)}
+    }
+
+    /* stars layer using repeating-radial-gradient to avoid external images */
+    .sky .stars{
+      position:absolute;
+      inset:0;
+      background-image:
+        radial-gradient(circle at 10% 20%, rgba(255,255,255,0.9) 0px, rgba(255,255,255,0.0) 2px),
+        radial-gradient(circle at 30% 40%, rgba(255,255,255,0.8) 0px, rgba(255,255,255,0.0) 1.6px),
+        radial-gradient(circle at 50% 10%, rgba(255,255,255,0.7) 0px, rgba(255,255,255,0.0) 1.2px),
+        radial-gradient(circle at 70% 60%, rgba(255,255,255,0.85) 0px, rgba(255,255,255,0.0) 2px),
+        radial-gradient(circle at 90% 30%, rgba(255,255,255,0.6) 0px, rgba(255,255,255,0.0) 1px);
+      background-size: 1200px 800px, 900px 600px, 700px 500px, 1400px 900px, 1000px 700px;
+      opacity:0.95;
+      animation: starsMove 60s linear infinite;
+      mix-blend-mode:screen;
+      filter: drop-shadow(0 0 6px rgba(150,180,255,0.05));
+    }
+    @keyframes starsMove{
+      from{transform:translate3d(0,0,0)}
+      to{transform:translate3d(-200px,-60px,0)}
+    }
+
+    /* twinkle overlay */
+    .sky .twinkle{
+      position:absolute; inset:0;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(255,255,255,0.03), transparent 10%),
+        radial-gradient(circle at 60% 70%, rgba(255,255,255,0.02), transparent 12%);
+      animation: twinkle 6s linear infinite;
+      filter: blur(1px);
+    }
+    @keyframes twinkle{
+      0%,100%{opacity:0.6}
+      50%{opacity:1}
+    }
+
+    /* foreground silhouette (palms / city) */
+    .silhouette{
+      position:fixed;
+      left:0;right:0;bottom:0;
+      height:28vh;
+      max-height:220px;
+      z-index:-1;
+      background-image:
+        linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.7)),
+        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="400" viewBox="0 0 1600 400"><g fill="%230b0b10"><path d="M0 300 C80 220 160 260 240 230 C320 200 400 260 480 230 C560 200 640 250 720 220 C800 190 880 260 960 220 C1040 180 1120 250 1200 220 C1280 190 1360 260 1440 230 C1520 200 1600 260 1600 400 L0 400 Z"/></g></svg>');
+      background-size: cover;
+      background-position: center bottom;
+      pointer-events:none;
+      transform: translateZ(0);
+      opacity:0.95;
+    }
+
+    /* Page content */
+    .container{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:40px 20px;
+    }
+    .card{
+      width:100%;
+      max-width:980px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:16px;
+      padding:28px;
+      box-shadow: 0 8px 40px rgba(2,6,20,0.6);
+      backdrop-filter: blur(6px) saturate(1.05);
+      border: 1px solid rgba(255,255,255,0.04);
+      display:flex;
+      gap:20px;
+      align-items:center;
+    }
+    .left{
+      flex:0 0 220px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .logo{
+      width:180px;
+      height:180px;
+      border-radius:12px;
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      box-shadow: 0 6px 30px rgba(0,0,0,0.5), inset 0 -6px 12px rgba(0,0,0,0.2);
+      transition: transform 0.35s ease;
+    }
+    .logo img{ width:92%; height:auto; display:block; }
+
+    .info{
+      flex:1;
+      color:var(--muted);
+    }
+    h1{
+      font-size:28px;
+      color: #dff7ff;
+      letter-spacing: 1px;
+      margin-bottom:6px;
+      text-shadow: 0 6px 30px rgba(70,120,255,0.08);
+    }
+    p.lead{
+      margin-bottom:16px;
+      color:var(--muted);
+      line-height:1.35;
+    }
+
+    .actions{
+      display:flex;
+      gap:12px;
+      flex-wrap:wrap;
+      margin-top:10px;
+    }
+    .btn{
+      -webkit-appearance:none;
+      appearance:none;
+      border:0;
+      padding:10px 16px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:600;
+      background: linear-gradient(90deg, rgba(110,231,183,0.12), rgba(110,231,183,0.06));
+      color:var(--text);
+      border: 1px solid rgba(110,231,183,0.12);
+      transition: transform .14s ease, box-shadow .14s ease;
+      display:inline-flex;
+      align-items:center;
+      gap:10px;
+      text-decoration:none;
+    }
+    .btn:hover{ transform: translateY(-4px); box-shadow: 0 12px 30px rgba(80,200,150,0.06) }
+    .btn.secondary{
+      background: linear-gradient(90deg, rgba(130,140,255,0.04), rgba(130,140,255,0.02));
+      border: 1px solid rgba(130,140,255,0.06);
+    }
+
+    .meta{
+      margin-top:14px;
+      color: rgba(233,242,255,0.55);
+      font-size:13px;
+    }
+
+    /* small screens */
+    @media (max-width:720px){
+      .card{flex-direction:column; padding:20px;}
+      .left{flex:0 0 auto}
+      .logo{width:140px;height:140px}
+      h1{font-size:22px}
+    }
+
+    /* subtle floating logo */
+    .card:hover .logo{ transform: translateY(-6px) rotate(-1deg) }
+
+    /* small IP badge */
+    .ip-badge{
+      display:inline-block;
+      margin-left:8px;
+      background: rgba(0,0,0,0.4);
+      padding:6px 10px;
+      border-radius:999px;
+      font-weight:700;
+      color: #bfeee0;
+      border:1px solid rgba(255,255,255,0.03);
+      font-size:13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="sky" id="sky">
+    <div class="nebula" aria-hidden="true"></div>
+    <div class="stars" aria-hidden="true"></div>
+    <div class="twinkle" aria-hidden="true"></div>
+  </div>
+
+  <div class="silhouette" aria-hidden="true"></div>
+
+  <main id="app" class="container" role="main">
+    <section class="card" aria-labelledby="site-title">
+      <div class="left">
+        <div class="logo" id="logo-wrap">
+          <!-- Logo: nahraj LOGO1_1_1.png do stejné složky -->
+          <img src="LOGO1_1_1.png" alt="Excellent Life — logo">
+        </div>
+      </div>
+
+      <div class="info">
+        <h1 id="site-title">Excellent Life</h1>
+        <p class="lead">Moderní FiveM RP server s aktivní komunitou, pravidelnými eventy a přátelským přístupem k hráčům. Přidej se k nám a zažij kvalitní roleplay v stylu GTA.</p>
+
+        <div class="actions" role="navigation" aria-label="Hlavní odkazy">
+          <!-- Nahraď hrefy svými odkazy -->
+          <a class="btn" href="https://discord.gg/UyrsUdYWWY" target="_blank" rel="noopener" aria-label="Připojit se na Discord">
+            🔊 Discord
+          </a>
+
+          <a class="btn secondary" href="https://docs.google.com/document/d/100j-MeKmSDHTcX0TZG4bJ0AJoYJ0Kr08Po67nZY-Khc/edit?usp=sharing" aria-label="Přečíst pravidla">
+            📜 Pravidla
+          </a>
+
+          <a class="btn" href="#whitelist" aria-label="Whitelist formulář">
+            📝 Whitelist
+          </a>
+
+          <a class="btn secondary" href="https://cfx.re/join/r4eaxp" aria-label="IP serveru">
+            🌐 IP serveru <span class="ip-badge">play.excellent.life</span>
+          </a>
+        </div>
+
+         <a class="btn" href="https://docs.google.com/document/d/1OIlmz-MkvNuIl2MB6tBsSnj7fD7nelXujL9csuMUYus/edit?usp=sharing" aria-label="Frakce">
+            🛠️ Frakce
+          </a>
+
+        <div class="meta" aria-hidden="false">
+          Server online: <strong>✅ Aktivní</strong> • Hráčů: <strong>27</strong>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Parallax / subtle movement based on mouse
+    (function(){
+      const sky = document.getElementById('sky');
+      const nebula = document.querySelector('.nebula');
+      const stars = document.querySelector('.stars');
+      const twinkle = document.querySelector('.twinkle');
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+
+      window.addEventListener('resize', ()=>{ width = window.innerWidth; height = window.innerHeight; });
+
+      document.addEventListener('mousemove', (e)=>{
+        const px = (e.clientX / width - 0.5) * 2; // -1 .. 1
+        const py = (e.clientY / height - 0.5) * 2;
+
+        // transform nebula / stars slightly for parallax
+        nebula.style.transform = `translate3d(${px * 6}px, ${py * 6}px, 0) scale(1.01)`;
+        stars.style.transform = `translate3d(${px * 14}px, ${py * 8}px, 0)`;
+        twinkle.style.transform = `translate3d(${px * 8}px, ${py * 5}px, 0)`;
+      });
+
+      // Reduce animations on low-power devices / prefers-reduced-motion
+      const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+      if (mq.matches) {
+        nebula.style.animationPlayState = 'paused';
+        stars.style.animationPlayState = 'paused';
+        twinkle.style.animationPlayState = 'paused';
+      }
+    })();
+  </script>
+</body>
+</html>
